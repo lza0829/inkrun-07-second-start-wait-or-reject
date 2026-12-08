@@ -6,6 +6,8 @@ services:
     ports: ["14000:14000"]
     environment:
       INKRUN_DB: /data/inkrun.db
+      # 争机证据落盘到挂载盘，容器重建后回执仍可核。
+      INKRUN_HOME: /data
     volumes:
       - ./data:/data
   web:

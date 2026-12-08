@@ -4,4 +4,6 @@ __pycache__/
 .venv/
 dist/
 data/*.db
+seat_wait_queue/
+seat_wait_reject/
 .DS_Store

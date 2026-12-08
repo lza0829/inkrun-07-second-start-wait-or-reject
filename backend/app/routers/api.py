@@ -24,6 +24,13 @@ class JamBody(BaseModel):
     note: str = ""
 
 
+class StartBody(BaseModel):
+    # 争机档：等候 / 失败。留空则用服务端默认档（INKRUN_DEFAULT_SEAT_MODE，缺省等候）。
+    seat_mode: str | None = None
+    # 回执：同一调用方重试（连点）原样带回，服务端幂等回同一裁决；换回执即改档重判。
+    receipt: str | None = None
+
+
 @router.get("/机头")
 def api_heads():
     return spool.list_heads()
@@ -63,9 +70,11 @@ def api_enqueue(body: EnqueueBody):
 
 
 @router.post("/作业/{job_id}/开打")
-def api_start(job_id: int):
+def api_start(job_id: int, body: StartBody | None = None):
     try:
-        return spool.start_print(job_id)
+        seat_mode = body.seat_mode if body else None
+        receipt = body.receipt if body else None
+        return spool.start_print(job_id, seat_mode=seat_mode, receipt=receipt)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
 
@@ -102,6 +111,11 @@ def api_jam(body: JamBody):
 @router.get("/合缝")
 def api_verify():
     return spool.verify_seam()
+
+
+@router.get("/争机")
+def api_seat_contests():
+    return spool.list_seat_contests()
 
 
 @router.get("/事记")

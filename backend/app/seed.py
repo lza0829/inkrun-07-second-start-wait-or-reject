@@ -1,10 +1,13 @@
 from __future__ import annotations
 from app.db import db, one, log
+from app.services.spool import _reconcile_seat_evidence
 
 
 def seed_if_empty() -> None:
-    with db() as con:
+    with db(write=True) as con:
         if one(con, "SELECT id FROM heads LIMIT 1"):
+            # 已有库：对齐争机证据落盘，抹掉“飞行中杀进程”留下的半截回执。
+            _reconcile_seat_evidence(con)
             return
         con.execute(
             "INSERT INTO heads(id, name, media, state, pages_done) VALUES (?,?,?,?,?)",
